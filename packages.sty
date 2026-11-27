@@ -26,7 +26,6 @@
 \RequirePackage[
   babel,
   factor=1100,
-  nopatch=footnote,
   shrink=10,
   step=1,
   stretch=10,
@@ -275,8 +274,7 @@
 
 % ------- Document structure --------
 \RequirePackage{silence} % Must load after authblk
-\WarningFilter{latex}{Command \showhyphens has changed} % https://github.com/schlcht/microtype/issues/53
-\WarningFilter{latex}{Command `\theH}                   % https://github.com/arnomi/cryptocode/issues/28
+\WarningFilter{latex}{Command `\theH} % https://github.com/arnomi/cryptocode/issues/28
 
 \AddToHook{bfseries}{\boldmath}
 
@@ -1743,6 +1741,10 @@
 \FCloadlang{english}
 
 \newcommand*{\Romannumeral}[1]{\MakeUppercase{\romannumeral #1}}
+\makeatletter
+\newcommand*{\twodigits}[1]{\expandafter\two@digits\csname c@#1\endcsname}
+\AddEnumerateCounter{\twodigits}{\two@digits}{00}
+\makeatother
 
 % ---- Numbering within sections ----
 % \setcounter{secnumdepth}{0}
@@ -1768,6 +1770,43 @@
 \RequirePackage{xspace}
 \newcommand*{\naive}{}
 \newcommand*{\Naive}{}
+
+\usepackage{xspace}
+
+\makeatletter
+\newcounter{cycle@pos}
+\newcommand*{\cycle@cap} [1]{\MakeUppercase{#1}}
+\newcommand*{\cycle@next}[4]{%
+  \stepcounter{cycle@idx@#1}%
+  \ifnum\value{cycle@idx@#1}>\value{cycle@len@#1}%
+    \setcounter{cycle@idx@#1}{1}%
+  \fi
+  \setcounter{cycle@pos}{0}%
+  \@for\cycle@item:=#2\do{%
+    \stepcounter{cycle@pos}%
+    \ifnum\value{cycle@pos}=\value{cycle@idx@#1}%
+      \expandafter#3\cycle@item#4%
+    \fi
+  }%
+  \xspace
+}
+\newcommand*{\DefineCycle}[4][]{%
+  \@ifundefined{c@cycle@len@\string#2}{%
+    \newcounter{cycle@len@\string#2}%
+    \newcounter{cycle@idx@\string#2}%
+  }{%
+    \setcounter{cycle@len@\string#2}{0}%
+    \setcounter{cycle@idx@\string#2}{0}%
+  }%
+  \@for\cycle@item:=#4\do{%
+    \stepcounter{cycle@len@\string#2}%
+  }%
+  \providecommand*{#2}{}%
+  \providecommand*{#3}{}%
+  \renewcommand*{#2}{\cycle@next{\string#2}{#4}{\ignorespaces}{#1}}%
+  \renewcommand*{#3}{\cycle@next{\string#2}{#4}{\cycle@cap}{#1}}%
+}
+\makeatother
 
 \RequirePackage{ifthen}
 \ifthenelse{\equal{\languagename}{norsk}}{
@@ -1810,6 +1849,21 @@
   \renewcommand*{\proofsketchtext}         {Proof Sketch}
   \crefname{ineq}{Inequality}{Inequalities}
   \crefname{inva}{Invariant} {Invariants}
+  \DefineCycle   {\although}    {\Although}    {although, even though, though}
+  \DefineCycle[,]{\finally}     {\Finally}     {finally, lastly}
+  \DefineCycle[,]{\forexample}  {\Forexample}  {for example, for instance}
+  \DefineCycle[,]{\inconclusion}{\Inconclusion}{in conclusion, to conclude}
+  \DefineCycle[,]{\incontrast}  {\Incontrast}  {in contrast, by contrast}
+  \DefineCycle[,]{\inparticular}{\Inparticular}{in particular, specifically}
+  \DefineCycle   {\itfollows}   {\Itfollows}   {it follows that, this implies that, we deduce that, we conclude that}
+  \DefineCycle[,]{\moreover}    {\Moreover}    {moreover, furthermore, in addition, additionally}
+  \DefineCycle[,]{\nevertheless}{\Nevertheless}{nevertheless, nonetheless, even so, despite this}
+  \DefineCycle   {\notethat}    {\Notethat}    {note that, observe that, notice that}
+  \DefineCycle[,]{\similarly}   {\Similarly}   {similarly, analogously, likewise}
+  \DefineCycle   {\suppose}     {\Suppose}     {suppose that, assume that}
+  \DefineCycle[,]{\thatis}      {\Thatis}      {that is, in other words}
+  \DefineCycle[,]{\thus}        {\Thus}{therefore, consequently, as a result, hence, thus}
+  \DefineCycle   {\weshow}      {\Weshow}      {we show that, we prove that, we demonstrate that, we establish that}
 }
 \addto{\captionsamerican}{
   \packages@captionsenglish
@@ -1853,6 +1907,21 @@
   \RenewCommandCopy{\packages@tglspdf}{\packages@tglspdfsentence}
   \crefname{ineq}{Ulikhet}  {Ulikhet}
   \crefname{inva}{Invariant}{Invariant}
+  \DefineCycle{\although}    {\Although}    {selv om, til tross for at}
+  \DefineCycle{\forexample}  {\Forexample}  {for eksempel, eksempelvis}
+  \DefineCycle{\finally}     {\Finally}     {til slutt, avslutningsvis}
+  \DefineCycle{\inconclusion}{\Inconclusion}{for å konkludere, konklusjonsvis}
+  \DefineCycle{\incontrast}  {\Incontrast}  {i motsetning til dette, til forskjell fra dette}
+  \DefineCycle{\inparticular}{\Inparticular}{spesielt, særlig}
+  \DefineCycle{\itfollows}   {\Itfollows}   {det følger at, dette impliserer at, dette medfører at, vi konkluderer med at}
+  \DefineCycle{\moreover}    {\Moreover}    {videre, dessuten, i tillegg}
+  \DefineCycle{\nevertheless}{\Nevertheless}{likevel, ikke desto mindre, til tross for dette}
+  \DefineCycle{\notethat}    {\Notethat}    {merk at, legg merke til at, observer at}
+  \DefineCycle{\similarly}   {\Similarly}   {tilsvarende, på samme måte, analogt}
+  \DefineCycle{\suppose}     {\Suppose}     {anta at, forutsett at}
+  \DefineCycle{\thatis}      {\Thatis}      {med andre ord}
+  \DefineCycle{\thus}        {\Thus}        {derfor, følgelig, dermed}
+  \DefineCycle{\weshow}      {\Weshow}      {vi viser at, vi beviser at}
 }
 \makeatother
 
@@ -1884,5 +1953,3 @@
 \mapenv{securitygoal}     {sikkerhetsmål}
 \mapenv{solution}         {løsning}
 \mapenv{theorem}          {teorem}
-
-\endinput
